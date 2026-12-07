@@ -20,6 +20,7 @@ node run.js
 Options (environment variables):
 
 - `RUNS`: launches (default 5)
+- `STOP_FILE`: stop launching once this file exists
 - `TIMEOUT_MS`: time before a launch counts as hung (default 30000)
 - `ELECTRON_LOG_DIR`: write Chromium's verbose log (`--v=1`) for each launch
 - `ON_HANG=poke`: for a hung launch, wait 10s more, then send
@@ -31,5 +32,6 @@ Options (environment variables):
   [testem](https://github.com/testem/testem)'s Electron example, where the
   hang was first seen
 
-The [workflow](.github/workflows/repro.yml) runs it on `macos-latest`, and
+The [workflow](.github/workflows/repro.yml) runs it on `macos-latest` while
+keeping the runner's CPU busy, as in testem's CI where the hang was seen, and
 uploads the logs and samples of failing jobs.

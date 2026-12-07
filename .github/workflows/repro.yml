@@ -9,13 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The hang is intermittent, so use several jobs. 44 is the control.
-        include:
-          - { electron: '45.6.1', shard: 1 }
-          - { electron: '45.6.1', shard: 2 }
-          - { electron: '45.6.1', shard: 3 }
-          - { electron: '44.12.1', shard: 1 }
-    name: Electron ${{ matrix.electron }} (${{ matrix.shard }})
+        # 44 is the control.
+        electron: ['45.6.1', '44.12.1']
+    name: Electron ${{ matrix.electron }}
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -26,15 +22,20 @@ jobs:
       - run: npm install && npm install --no-save electron@${{ matrix.electron }}
       - run: npx install-electron
       - run: sysctl -n hw.ncpu; sw_vers
-      - run: node run.js
+      - name: Launch Electron under CPU load
         env:
           RUNS: 10
           ON_HANG: poke
           SAMPLE_ON_HANG: '1'
           ELECTRON_LOG_DIR: ${{ runner.temp }}/electron-logs
+        run: |
+          # In testem's CI the hang shows up while other browsers keep the
+          # runner's 3 cores busy. Keep them busy here too.
+          for i in $(seq 1 6); do yes > /dev/null & done
+          node run.js
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: electron-logs-${{ matrix.electron }}-${{ matrix.shard }}
+          name: electron-logs-${{ matrix.electron }}
           path: ${{ runner.temp }}/electron-logs
           if-no-files-found: ignore
