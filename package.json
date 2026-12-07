@@ -1,0 +1,10 @@
+{
+  "name": "electron-55368-repro",
+  "private": true,
+  "description": "Repro for electron/electron#55368: the renderer hangs during startup on macOS GitHub Actions runners",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "qunit": "^3.0.0"
+  }
+}
